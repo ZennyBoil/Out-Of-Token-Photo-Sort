@@ -1,0 +1,60 @@
+rules_version = '2';
+// กฎความปลอดภัย Firestore: ตรวจสิทธิ์ที่ฝั่งเซิร์ฟเวอร์ทุกครั้ง (ไม่ใช่แค่ซ่อนปุ่มบนหน้าเว็บ)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    function canWrite() { return signedIn() && me().role in ['admin', 'member']; }
+
+    // ผู้ใช้: อ่าน/แก้ได้เฉพาะของตัวเอง ห้ามเปลี่ยน role เอง แอดมินแก้ได้ทุกคน
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'member';
+      allow update: if (signedIn() && request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']))
+                    || isAdmin();
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+      match /sessions/{sid} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // รูป: สมาชิกทุกคนในโครงการเห็นได้ (ทำงานเป็นทีม) เพิ่มได้ถ้าเป็น member/admin
+    // แก้/ลบ ได้เฉพาะเจ้าของรูปหรือแอดมิน
+    match /photos/{id} {
+      allow read: if signedIn();
+      allow create: if canWrite() && request.resource.data.uploadedBy == request.auth.uid
+                    && request.resource.data.category in ['IVIVA', 'Graphic', 'Onsite'];
+      allow update: if canWrite() && (resource.data.uploadedBy == request.auth.uid || isAdmin())
+                    && request.resource.data.uploadedBy == resource.data.uploadedBy;
+      allow delete: if signedIn() && (resource.data.uploadedBy == request.auth.uid || isAdmin());
+    }
+
+    // บันทึกการแก้ไข: เขียนเพิ่มได้อย่างเดียว ห้ามแก้/ลบ (ย้อนตรวจได้เสมอ)
+    match /auditLog/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // ประวัติเข้าสู่ระบบ: ผู้ใช้เขียนของตัวเอง อ่านของตัวเองได้ แอดมินอ่านได้ทุกคน ห้ามแก้/ลบ
+    match /loginHistory/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if false;
+    }
+    // กิจกรรม/การเข้าชมหน้า: ผู้เยี่ยมชมที่ยังไม่ล็อกอินบันทึกได้ (uid = null) ขนาดจำกัด
+    match /activity/{id} {
+      allow create: if request.resource.data.size() < 20
+                    && ((signedIn() && request.resource.data.uid == request.auth.uid) || (!signedIn() && request.resource.data.uid == null));
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if false;
+    }
+
+    // ข้อมูลของ LINE bot (เขียนผ่าน Admin SDK ฝั่งเซิร์ฟเวอร์เท่านั้น)
+    match /chatState/{id} { allow read, write: if false; }
+    match /chatHistory/{id} { allow read, write: if false; }
+    match /passkeys/{id} { allow read, write: if false; }
+    match /config/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+  }
+}

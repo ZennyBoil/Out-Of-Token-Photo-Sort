@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ONE BANGKOK · Electrical Commissioning | PhotoSort</title>
+  <meta name="description" content="ส่งรูปงานทดสอบเข้ามา ระบบอ่านอินเด็กโค้ด แยกตึก ชั้น และประเภท Graphic / IVIVA / Onsite แล้วจัดเก็บเข้าโฟลเดอร์ให้อัตโนมัติ ใช้ได้ทั้งเว็บและ LINE">
+  <meta name="theme-color" content="#060914">
+  <meta property="og:title" content="ONE BANGKOK · Electrical Commissioning | PhotoSort">
+  <meta property="og:description" content="AI แยกรูป Graphic / IVIVA / Onsite เข้าโฟลเดอร์ตามอินเด็กโค้ด">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f3fd1'/%3E%3Cpath d='M9 11.5h5l1.5 2H23v8.5H9z' stroke='white' stroke-width='1.8' fill='none' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17.6' r='2.4' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-3d.css">
+  <link rel="modulepreload" href="vendor/three/three.module.min.js">
+  <script type="importmap">
+  { "imports": {
+      "three": "./vendor/three/three.module.min.js",
+      "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.min.js"
+  } }
+  </script>
+  <script>
+    // ตั้งธีมก่อนวาดหน้า กันหน้าจอกระพริบ
+    (function () { var p = localStorage.getItem('ps.theme') || 'dark'; var d = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript><div style="padding:40px;text-align:center">กรุณาเปิด JavaScript เพื่อใช้งาน PhotoSort</div></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
